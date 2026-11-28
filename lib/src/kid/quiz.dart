@@ -319,7 +319,10 @@ class _QuizViewState extends State<QuizView> with Clock<QuizView> {
           ),
         Expanded(
           child: Center(
-            child: Wrap(
+            // Satır başına en çok [cols] kutu: geniş tablette 6 kutu 5 + 1 dağılmasın.
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: cols * (tile + 12) + 4),
+              child: Wrap(
               alignment: WrapAlignment.center,
               spacing: 12,
               runSpacing: 12,
@@ -338,6 +341,7 @@ class _QuizViewState extends State<QuizView> with Clock<QuizView> {
                     child: VisView(v: item.options[i], lang: play.lang, size: tile * 0.86),
                   ),
               ],
+            ),
             ),
           ),
         ),

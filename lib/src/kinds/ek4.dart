@@ -145,11 +145,19 @@ class _ToyViewState extends State<_ToyView> with Clock<_ToyView> {
         child: Container(
           margin: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: Color(sc.$2), borderRadius: BorderRadius.circular(24)),
-          child: GridView.count(
+          // Yerler her ekranda iki satıra sığar (tablette alt satır kesilmesin);
+          // simge kutu boyuyla büyür.
+          child: LayoutBuilder(builder: (context, box) {
+            final rows = (sc.$3.length + 2) ~/ 3;
+            final cw = (box.maxWidth - 20 - 20) / 3, ch = (box.maxHeight - 20 - 10 * (rows - 1)) / rows;
+            final icon = clampD(math.min(cw, ch) * 0.42, 28, 96);
+            return GridView.count(
             crossAxisCount: 3,
             padding: const EdgeInsets.all(10),
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
+            physics: const NeverScrollableScrollPhysics(),
+            childAspectRatio: ch > 0 ? clampD(cw / ch, 0.5, 3) : 1,
             children: [
               for (var s = 0; s < sc.$3.length; s++)
                 Material(
@@ -159,17 +167,18 @@ class _ToyViewState extends State<_ToyView> with Clock<_ToyView> {
                     borderRadius: BorderRadius.circular(18),
                     onTap: () => _spot(s),
                     child: Stack(alignment: Alignment.center, children: [
-                      Text(sc.$3[s], style: const TextStyle(fontSize: 40)),
+                      Text(sc.$3[s], style: TextStyle(fontSize: icon)),
                       Positioned(
                         bottom: 4,
                         child: Text([for (final e in placed.entries) if (e.value == s) sc.$4[e.key]].join(),
-                            style: const TextStyle(fontSize: 18)),
+                            style: TextStyle(fontSize: icon * 0.45)),
                       ),
                     ]),
                   ),
                 ),
             ],
-          ),
+          );
+          }),
         ),
       ),
       SizedBox(

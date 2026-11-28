@@ -274,6 +274,11 @@ class CodePuzzle extends EPuzzle {
 const List<(int, int)> _dirs = [(0, -1), (1, 0), (0, 1), (-1, 0)];
 const List<IconData> _dirIcons = [Icons.arrow_upward_rounded, Icons.arrow_forward_rounded, Icons.arrow_downward_rounded, Icons.arrow_back_rounded];
 
+/// Yön oku: ızgara aynalanmadığı için ok da RTL'de aynalanmamalı (arrow_forward
+/// RTL'de sola döner ve "doğu" düğmesi sola bakardı).
+Widget _dirIcon(int d, double size, {Color? color}) =>
+    Directionality(textDirection: TextDirection.ltr, child: Icon(_dirIcons[d], size: size, color: color));
+
 /// (pos, toplanan çiçek maskesi) üzerinde BFS; en kısa yön dizisi ya da null.
 List<int>? solveCode(int w, int h, int start, int goal, Set<int> walls, List<int> flowers) {
   final full = (1 << flowers.length) - 1;
@@ -546,7 +551,7 @@ class _CodeViewState extends State<_CodeView> with Clock<_CodeView> {
                   border: Border.all(color: Colors.black12),
                 ),
                 child: Stack(alignment: Alignment.center, children: [
-                  Icon(_dirIcons[prog[i].$1], size: 34, color: KColors.ink),
+                  _dirIcon(prog[i].$1, 34, color: KColors.ink),
                   if (prog[i].$2 > 1) Positioned(right: 4, bottom: 2, child: Text('×${prog[i].$2}', style: const TextStyle(fontWeight: FontWeight.w800, color: KColors.ink))),
                 ]),
               ),
@@ -558,7 +563,7 @@ class _CodeViewState extends State<_CodeView> with Clock<_CodeView> {
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-          for (var d = 0; d < 4; d++) Padding(padding: const EdgeInsets.all(4), child: BigButton(size: 60, onTap: () => _add(d), child: Icon(_dirIcons[d], size: 32))),
+          for (var d = 0; d < 4; d++) Padding(padding: const EdgeInsets.all(4), child: BigButton(size: 60, onTap: () => _add(d), child: _dirIcon(d, 32))),
           const SizedBox(width: 10),
           BigButton(
             size: 60,

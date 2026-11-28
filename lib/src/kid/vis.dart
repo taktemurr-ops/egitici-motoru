@@ -246,7 +246,10 @@ class VisView extends StatelessWidget {
         return _emoji(v.s, flags: v.c);
       }
       case VT.text: {
-        return _txt(v.s, k: 0.24);
+        // Sıra okları (🌸 ➜ ?, 🧼 ➜ 🍽️ ➜ ?): sağdan sola yazılarda dizi sağdan
+        // başlar; ok da sola bakmalı, yoksa sıra ters okunur.
+        final rtl = const ['ar', 'fa', 'he', 'ur'].contains(lang);
+        return _txt(rtl ? v.s.replaceAll('➜', '⬅') : v.s, k: 0.24);
       }
       case VT.letter: {
         return _txt(v.c == 2 ? seqLetterAt(lang, v.a, v.b) : letterAt(lang, v.a, v.b, lower: v.c == 1), k: 0.56);
@@ -387,8 +390,10 @@ class VisView extends StatelessWidget {
           child: Column(children: [
             SizedBox(
               height: size * 0.5,
+              // Nesne–ok–kutu satırı ve konum resimleri aynalanmaz: RTL'de de soldan sağa.
               child: FittedBox(
-                child: Text('${kPlaceMovers[v.b % kPlaceMovers.length]} $arrow 📦'.replaceAll('  ', ' '), style: TextStyle(fontSize: size * 0.3)),
+                child: Text('${kPlaceMovers[v.b % kPlaceMovers.length]} $arrow 📦'.replaceAll('  ', ' '),
+                    textDirection: TextDirection.ltr, style: TextStyle(fontSize: size * 0.3)),
               ),
             ),
             Expanded(
