@@ -86,9 +86,10 @@ const List<Set<int>> kSenseAlso = [
   {0},
 ];
 
-/// Duyu sorusunda açıkça yanlış ek çeldiriciler: kemik, ayak, bacak
-/// (dokunma sorusunda ayak/bacak hariç: ayakla da dokunulur).
-const List<int> kSenseExtraWrong = [13, 6, 7];
+/// Duyu sorusunda açıkça yanlış ek çeldiriciler: kemik, ayak (dokunma
+/// sorusunda ayak hariç: ayakla da dokunulur). Bacak yok: sv/nb'de bacak ile
+/// kemik aynı sözcük (ben/bein).
+const List<int> kSenseExtraWrong = [13, 6];
 
 /// Organ → yaptığı iş (resimle). Anahtar [kBodyKeys] sırası.
 const Map<int, List<String>> kBodyJobs = {
