@@ -107,14 +107,24 @@ class VucutKind extends QuizKind {
       case 0: {
         // duyulan şey → duyu organı
         final s = r.nextInt(kSenseThings.length);
-        final others = _pickOthers(r, const [0, 1, 2, 3, 4], n - 1, (x) => x == s);
+        final others = _pickOthers(r, const [0, 1, 2, 3, 4], n - 1, (x) => x == s || kSenseAlso[s].contains(x));
+        final more = [for (final x in kSenseExtraWrong) if (s != 4 || x == 13) x];
+        r.shuffle(more);
+        while (others.length < n - 1 && more.isNotEmpty) {
+          others.add(more.removeLast());
+        }
         return qi(Vis(VT.emoji, s: r.pick(kSenseThings[s])), _part(s, d), [for (final o in others) _part(o, d)], r);
       }
       case 1: {
         // duyu organı → onunla algılanan şey
+        // Çeldirici: bu organla algılanamayan başka duyuların öğeleri.
         final s = r.nextInt(kSenseThings.length);
-        final others = _pickOthers(r, const [0, 1, 2, 3, 4], n - 1, (x) => x == s);
-        return qi(_part(s, 0), Vis(VT.emoji, s: r.pick(kSenseThings[s])), [for (final o in others) Vis(VT.emoji, s: r.pick(kSenseThings[o]))], r);
+        final pool = [
+          for (var t = 0; t < kSenseThings.length; t++)
+            if (t != s && !kSenseAlso[t].contains(s)) ...kSenseThings[t],
+        ];
+        r.shuffle(pool);
+        return qi(_part(s, 0), Vis(VT.emoji, s: r.pick(kSenseThings[s])), [for (final e in pool.take(n - 1)) Vis(VT.emoji, s: e)], r);
       }
       case 2: {
         // yapılan iş → organ
@@ -147,6 +157,7 @@ class VucutKind extends QuizKind {
         if (i == it.answer) continue;
         final o = partOf(it.options[i]);
         if (o < 0 || o == b || (s < 0 && bodyClash(o, b))) return false;
+        if (s >= 0 && (kSenseAlso[s].contains(o) || (s == 4 && (o == 6 || o == 7)))) return false;
       }
       return true;
     }
@@ -166,7 +177,7 @@ class VucutKind extends QuizKind {
     for (var i = 0; i < it.options.length; i++) {
       if (i == it.answer) continue;
       final o = senseOf(it.options[i].s);
-      if (o < 0 || o == b) return false;
+      if (o < 0 || o == b || kSenseAlso[o].contains(b)) return false;
     }
     return true;
   }

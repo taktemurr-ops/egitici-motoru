@@ -635,7 +635,8 @@ class TrafikKind extends QuizKind {
       }
       default: {
         final sc = r.pick(_scenes);
-        return qi(Vis(VT.text, s: sc.$1), Vis(VT.emoji, s: sc.$2 ? '✅' : '❌'), [Vis(VT.emoji, s: sc.$2 ? '❌' : '✅')], r);
+        // Okuma bilmeyen çocuk için yönerge yazılır ve okunur: "Güvenli mi?"
+        return qi(Vis(VT.text, s: sc.$1), Vis(VT.emoji, s: sc.$2 ? '✅' : '❌'), [Vis(VT.emoji, s: sc.$2 ? '❌' : '✅')], r, ask: 'askSafe');
       }
     }
   }

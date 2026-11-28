@@ -19,6 +19,14 @@ void main() {
     for (final c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('')) {
       expect(kStrokeSpec.containsKey(c), isTrue, reason: c);
     }
+    // QA: Türkçe harflerin hepsi (g/a tabanlılar hariç) ve diğer dillerin aksanlıları.
+    for (final c in 'ÇĞİÖŞÜçıöşüÁÉÑÓÚÄÅŐŰŽŠČŘĄĘȘȚșțéñóúü'.split('')) {
+      expect(kStrokeSpec.containsKey(c), isTrue, reason: c);
+    }
+    // İşaret son çizgidir; taban harfin çizgileri işaret bölgesine taşmaz.
+    final dot = strokesFor('İ')!;
+    expect(dot.last.every((p) => p.dy < 2), isTrue);
+    expect(dot.first.every((p) => p.dy >= 2.4 - 1e-9), isTrue);
   });
 
   test('çizgiler harf kutusuna oturtulur ve boyunca örneklenir', () {

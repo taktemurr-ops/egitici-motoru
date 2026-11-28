@@ -5,8 +5,10 @@ import 'package:egitici_motoru/src/catalog.dart';
 import 'package:egitici_motoru/src/data/discover.dart';
 import 'package:egitici_motoru/src/data/names.dart';
 import 'package:egitici_motoru/src/data/words.dart';
+import 'package:egitici_motoru/src/texts.dart';
 import 'package:egitici_motoru/src/kid/quiz.dart';
 import 'package:egitici_motoru/src/kid/vis.dart';
+import 'package:egitici_motoru/src/kinds/ek4.dart';
 import 'package:egitici_motoru/src/kinds/life.dart';
 import 'package:egitici_motoru/src/kinds/write.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,5 +154,60 @@ void main() {
 
   test('renk sorusu nesneleri: her nesne tek renkte', () {
     expect(kColorKeys.length, 10);
+  });
+
+  test('Oyuncak Ev: her eşyanın anlamlı yeri var, görev o yeri ister', () {
+    for (var sc = 0; sc < kToyScenes.length; sc++) {
+      expect(kToyTarget[sc].length, kToyScenes[sc].$4.length);
+      expect(kToyTarget[sc].every((t) => t >= 0 && t < kToyScenes[sc].$3.length), isTrue);
+    }
+    // sabun → küvet, kitap → kitaplık, süt → soğuk dolap, ördek → havuz
+    expect(kToyScenes[0].$3[kToyTarget[0][2]], '🛁');
+    expect(kToyScenes[0].$3[kToyTarget[0][3]], '📚');
+    expect(kToyScenes[2].$3[kToyTarget[2][5]], '🧊');
+    expect(kToyScenes[3].$3[kToyTarget[3][1]], '⛲');
+    const k = OyuncakEvKind();
+    for (var d = 1; d <= 10; d++) {
+      for (var sd = 0; sd < 30; sd++) {
+        final p = k.make(d, SeededRandom(mixSeed([sd, d])))! as ToyPuzzle;
+        expect(k.check(p), isTrue);
+        for (final t in p.tasks) {
+          expect(t.$2, kToyTarget[p.scene][t.$1]);
+        }
+      }
+    }
+  });
+
+  test('Trafik: "sahne doğru mu?" sorusunun 33 dilde yönergesi var', () {
+    final asks = [for (final it in _items('trafik')) if (it.ask.isNotEmpty) it];
+    expect(asks, isNotEmpty);
+    for (final it in asks) {
+      expect(it.ask, 'askSafe');
+      expect(it.prompt!.t, VT.text);
+    }
+    for (final l in _langs) {
+      expect(et(l, 'askSafe').trim(), isNotEmpty, reason: l);
+    }
+  });
+
+  test('Duyular: başka duyuyla da algılanan şeyde o organ çeldirici olmaz', () {
+    for (final it in _items('vucudumuz')) {
+      final p = it.prompt!;
+      if (p.t == VT.emoji) {
+        final s = kSenseThings.indexWhere((l) => l.contains(p.s));
+        if (s < 0) continue;
+        for (var i = 0; i < it.options.length; i++) {
+          if (i == it.answer) continue;
+          final o = kBodyKeys.indexOf(it.options[i].s);
+          expect(kSenseAlso[s].contains(o), isFalse, reason: '${p.s} ${it.options[i].s}');
+        }
+      } else if (p.t == VT.pic) {
+        final b = kBodyKeys.indexOf(p.s);
+        for (final o in it.options) {
+          final t = kSenseThings.indexWhere((l) => l.contains(o.s));
+          if (t >= 0 && t != b) expect(kSenseAlso[t].contains(b), isFalse, reason: '${p.s} ${o.s}');
+        }
+      }
+    }
   });
 }

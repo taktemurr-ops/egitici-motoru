@@ -24,7 +24,11 @@ class QItem {
 
   /// Öneri kartındaki görsel.
   final Vis? tipVis;
-  const QItem(this.prompt, this.options, this.answer, {this.sound = '', this.tip = '', this.tipVis});
+
+  /// Resimli sorunun yönergesi (metin anahtarı, ör. "Güvenli mi?"): soru
+  /// kartının altında yazılır ve okunur; boşsa yok.
+  final String ask;
+  const QItem(this.prompt, this.options, this.answer, {this.sound = '', this.tip = '', this.tipVis, this.ask = ''});
 }
 
 /// Soru dizisi bölümü. [race]: matematik yarışı pisti; [grid]: farklı olanı bul.
@@ -60,9 +64,9 @@ bool checkQuiz(EPuzzle p) {
   return (out, order.indexOf(0));
 }
 
-QItem qi(Vis? prompt, Vis right, List<Vis> wrong, SeededRandom r, {String sound = '', String tip = '', Vis? tipVis}) {
+QItem qi(Vis? prompt, Vis right, List<Vis> wrong, SeededRandom r, {String sound = '', String tip = '', Vis? tipVis, String ask = ''}) {
   final (opts, ans) = mix(right, wrong, r);
-  return QItem(prompt, opts, ans, sound: sound, tip: tip, tipVis: tipVis);
+  return QItem(prompt, opts, ans, sound: sound, tip: tip, tipVis: tipVis, ask: ask);
 }
 
 /// [n] farklı tamsayı seç (0..[max]-1), [avoid] hariç.
@@ -126,8 +130,7 @@ class _QuizViewState extends State<QuizView> with Clock<QuizView> {
     final snd = item.sound;
     if (snd.isNotEmpty) later(350, () => play.sound(snd));
     // Yazılı soru okunur: okuma bilmeyen çocuk da ne sorulduğunu duyar.
-    final pv = item.prompt;
-    final say = pv == null ? null : visText(pv, play.lang);
+    final say = _spoken;
     if (say != null) later(snd.isNotEmpty ? 1700 : 450, () => play.say(say.$1, say.$2));
     final my = ++_token;
     if (play.d <= 3 || skill < 1) {
@@ -137,19 +140,22 @@ class _QuizViewState extends State<QuizView> with Clock<QuizView> {
     }
   }
 
+  /// Okunacak soru: yönerge varsa o, yoksa sorunun yazılı kısmı.
+  (String, String)? get _spoken {
+    if (item.ask.isNotEmpty) return (et(play.lang, item.ask), play.lang);
+    final pv = item.prompt;
+    return pv == null ? null : visText(pv, play.lang);
+  }
+
   /// Hoparlör: sesi ve yazılı soruyu yeniden dinletir.
   void _replay() {
     final snd = item.sound;
     if (snd.isNotEmpty) play.sound(snd);
-    final pv = item.prompt;
-    final say = pv == null ? null : visText(pv, play.lang);
+    final say = _spoken;
     if (say != null) later(snd.isNotEmpty ? 1400 : 0, () => play.say(say.$1, say.$2));
   }
 
-  bool get _canReplay {
-    final pv = item.prompt;
-    return item.sound.isNotEmpty || (pv != null && visText(pv, play.lang) != null);
-  }
+  bool get _canReplay => item.sound.isNotEmpty || _spoken != null;
 
   @override
   void dispose() {
@@ -286,7 +292,20 @@ class _QuizViewState extends State<QuizView> with Clock<QuizView> {
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(color: KColors.line, width: 2),
                     ),
-                    child: Center(child: VisView(v: item.prompt!, lang: play.lang, size: promptH * 0.82)),
+                    child: item.ask.isEmpty
+                        ? Center(child: VisView(v: item.prompt!, lang: play.lang, size: promptH * 0.82))
+                        : Column(children: [
+                            Expanded(child: Center(child: VisView(v: item.prompt!, lang: play.lang, size: promptH * 0.6))),
+                            // Görsel + yazılı yönerge (okunur da): "Güvenli mi? ✅ / ❌"
+                            Padding(
+                              padding: EdgeInsetsDirectional.fromSTEB(promptH * 0.06, 0, promptH * 0.06 + 52, promptH * 0.06),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text('${et(play.lang, item.ask)}  ✅ / ❌',
+                                    style: TextStyle(fontSize: promptH * 0.11, fontWeight: FontWeight.w800, color: KColors.ink)),
+                              ),
+                            ),
+                          ]),
                   ),
                 ),
                 if (_canReplay)

@@ -18,9 +18,19 @@ import 'write.dart';
 /// Sahneler: (anahtar, zemin rengi, yerler, eşyalar). Yer ve eşyalar emoji.
 const List<(String, int, List<String>, List<String>)> kToyScenes = [
   ('oeHome', 0xFFF7E3C9, ['🛏️', '🍽️', '🛁', '🛋️', '📚', '🧺'], ['🧸', '🍎', '🧼', '📕', '☕', '⚽', '🐱', '🧦']),
-  ('oeSchool', 0xFFDDEBF7, ['🪑', '🎒', '🗄️', '🖍️', '🧑‍🏫', '📋'], ['✏️', '📒', '🍏', '📐', '🧃', '🎨', '🔤', '🧮']),
-  ('oeMarket', 0xFFE6F2DA, ['🛒', '🧺', '🏷️', '🧾', '🥫', '🧑‍🌾'], ['🥕', '🍞', '🥚', '🧀', '🍌', '🥛', '🍅', '🍪']),
-  ('oePark', 0xFFD8F0D2, ['🌳', '🪁', '🎠', '🌷', '⛲', '🌻'], ['🐶', '🦆', '🎈', '🏐', '🪀', '🌼', '🍦', '🐿️']),
+  ('oeSchool', 0xFFDDEBF7, ['🪑', '🎒', '🗄️', '🖼️', '🧑‍🏫', '📋'], ['✏️', '📒', '🍏', '📐', '🧃', '🎨', '🔤', '🧮']),
+  ('oeMarket', 0xFFE6F2DA, ['🧺', '🧊', '🥐', '🛒', '🧾', '🏷️'], ['🥕', '🍞', '🥚', '🧀', '🍌', '🥛', '🍅', '🍪']),
+  ('oePark', 0xFFD8F0D2, ['🌳', '🧺', '🎠', '🌷', '⛲', '🥅'], ['🐦', '🦆', '🎈', '🏐', '🪀', '🌼', '🍦', '🐿️']),
+];
+
+/// Her eşyanın anlamlı yeri (sahnedeki yer sırası). Önceden yer rastgele
+/// seçiliyordu (ör. sabun → kitaplık); artık oyuncak yatağa, sabun banyoya,
+/// kitap kitaplığa, süt soğuk dolaba, ördek havuza…
+const List<List<int>> kToyTarget = [
+  [0, 1, 2, 4, 1, 5, 3, 5], // oyuncak ayı→yatak, elma→sofra, sabun→küvet, kitap→kitaplık, çay→sofra, top→oyuncak sepeti, kedi→kanepe, çorap→çamaşır sepeti
+  [1, 4, 1, 2, 1, 3, 5, 2], // kalem→çanta, defter→öğretmen, elma→çanta, gönye→dolap, meyve suyu→çanta, resim→duvar panosu, harfler→tahta, abaküs→dolap
+  [0, 2, 1, 1, 0, 1, 0, 2], // havuç/muz/domates→sebze sepeti, süt/peynir/yumurta→soğuk dolap, ekmek/kurabiye→fırın rafı
+  [0, 4, 2, 5, 2, 3, 1, 0], // kuş/sincap→ağaç, ördek→havuz, balon/yoyo→atlıkarınca, top→kale, papatya→çiçeklik, dondurma→piknik sepeti
 ];
 
 class ToyPuzzle extends EPuzzle {
@@ -42,7 +52,7 @@ class OyuncakEvKind extends EgiticiKind {
     final n = 3 + math.min<int>(3, d ~/ 3);
     final items = [for (var i = 0; i < kToyScenes[scene].$4.length; i++) i];
     r.shuffle(items);
-    final tasks = <(int, int)>[for (var k = 0; k < n; k++) (items[k], r.nextInt(kToyScenes[scene].$3.length))];
+    final tasks = <(int, int)>[for (var k = 0; k < n; k++) (items[k], kToyTarget[scene][items[k]])];
     return ToyPuzzle(scene, tasks);
   }
 
@@ -53,7 +63,7 @@ class OyuncakEvKind extends EgiticiKind {
       p.scene < kToyScenes.length &&
       p.tasks.length >= 3 &&
       p.tasks.map((t) => t.$1).toSet().length == p.tasks.length &&
-      p.tasks.every((t) => t.$1 < kToyScenes[p.scene].$4.length && t.$2 < kToyScenes[p.scene].$3.length);
+      p.tasks.every((t) => t.$1 < kToyScenes[p.scene].$4.length && t.$2 == kToyTarget[p.scene][t.$1]);
 
   @override
   Widget build(EPlay play) => _ToyView(play: play, p: play.puzzle as ToyPuzzle);

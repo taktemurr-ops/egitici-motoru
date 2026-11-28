@@ -65,13 +65,30 @@ const List<String> kBodyKeys = [
 ];
 
 /// Beş duyu (göz, kulak, burun, dil, el) ve onlarla algılanan şeyler.
+/// Görme ve işitme öğeleri yalnız o duyuyla algılanır (gökkuşağı, yıldız,
+/// ay; nota, hoparlör). Diğerleri başka duyuyla da algılanabildiği için
+/// [kSenseAlso] ile o organlar çeldirici yapılmaz (ör. limon koklanır da,
+/// çiçek görülür de, buz görülür de).
 const List<List<String>> kSenseThings = [
-  ['🌈', '⭐', '🖼️', '👓'], // 🎆 ve 📺 sesle de algılanır (kulak da doğru olurdu)
-  ['🎵', '🔔', '🥁', '📢'],
+  ['🌈', '⭐', '🌙', '🌌'],
+  ['🎵', '🎶', '🔊', '📢'],
   ['🌸', '🌹', '💐', '🦨'],
   ['🍋', '🍭', '🍯', '🧂'],
   ['🧸', '🧊', '🌵', '🧶'],
 ];
+
+/// Duyu öğesini algılayabilen diğer organlar (çeldirici olamaz).
+const List<Set<int>> kSenseAlso = [
+  {},
+  {},
+  {0, 4},
+  {0, 2, 4},
+  {0},
+];
+
+/// Duyu sorusunda açıkça yanlış ek çeldiriciler: kemik, ayak, bacak
+/// (dokunma sorusunda ayak/bacak hariç: ayakla da dokunulur).
+const List<int> kSenseExtraWrong = [13, 6, 7];
 
 /// Organ → yaptığı iş (resimle). Anahtar [kBodyKeys] sırası.
 const Map<int, List<String>> kBodyJobs = {
