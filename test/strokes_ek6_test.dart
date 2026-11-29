@@ -21,7 +21,7 @@ void main() {
     }
     expect(missing, isEmpty);
     // Urdu, İbranice, Tay, Japonca (Hiragana) alfabeleri de tam.
-    for (final l in ['ur', 'he', 'th', 'ja']) {
+    for (final l in ['ur', 'he', 'th', 'ja', 'bn']) {
       for (final g in kAlphaUpper[l]!) {
         expect(kStrokeSpec.containsKey(g), isTrue, reason: '$l $g');
       }
@@ -66,11 +66,11 @@ void main() {
     }
   });
 
-  test('Devanagari: üst çizgi en son ve soldan sağa yatay', () {
-    for (final g in kAlphaUpper['hi']!) {
+  test('Devanagari ve Bengalce: üst çizgi en son ve soldan sağa yatay', () {
+    for (final g in [...kAlphaUpper['hi']!, ...kAlphaUpper['bn']!]) {
       final s = strokesFor(g)!;
       final hl = s.last;
-      expect((hl.first.dy - hl.last.dy).abs() < 0.01 || g == 'ई' || g == 'ऐ' || g == 'ओ' || g == 'औ', isTrue, reason: g);
+      expect((hl.first.dy - hl.last.dy).abs() < 0.01 || 'ईऐओऔঈঐঔ'.contains(g), isTrue, reason: g);
       final heads = s.where((st) => st.length == 2 && st.first.dx == 0 && st.last.dx == 10 && (st.first.dy - st.last.dy).abs() < 0.01).toList();
       expect(heads, isNotEmpty, reason: '$g: üst çizgi');
       expect(s.indexOf(heads.first), greaterThanOrEqualTo(s.length - 3), reason: '$g: üst çizgi sonlarda');

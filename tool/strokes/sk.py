@@ -32,7 +32,7 @@ def font_for(g):
     elif 0x0900 <= cp <= 0x097F:
         key = _N + 'NotoSansDevanagari-Bold.ttf' if NOTO else FREE
     elif 0x0980 <= cp <= 0x09FF:
-        key = _N + 'NotoSansBengali-Bold.ttf' if NOTO else '/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf'
+        key = _N + 'NotoSansBengali-Bold.ttf' if NOTO else '/usr/share/fonts/truetype/freefont/FreeSans.ttf'
     elif 0x0590 <= cp <= 0x05FF:
         key = _N + 'NotoSansHebrew-Bold.ttf' if NOTO else DEJAVU
     elif 0x0E00 <= cp <= 0x0E7F:
