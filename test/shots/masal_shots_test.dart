@@ -13,7 +13,6 @@ import 'package:egitici_motoru/src/kid/read_aloud.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studio_core/app/game_api.dart';
 import 'package:studio_core/app/studio_ui.dart';
-import 'package:studio_core/core/game_rules.dart';
 import 'package:studio_core/core/level_plan.dart';
 
 const _on = bool.fromEnvironment('SHOTS');

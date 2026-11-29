@@ -67,8 +67,8 @@ void main() {
     for (final n in const [1, 2, 3, 5, 10, 500, 50000]) {
       final gl = rules.build(planner.spec(n));
       expect(gl.validation.ok, isTrue);
-      final p = (gl.puzzle as ELevel).puzzle as TaleMakerPuzzle;
-      expect(p.questions, (gl.puzzle as ELevel).d >= 4 ? 2 : 1);
+      final p = gl.puzzle.puzzle as TaleMakerPuzzle;
+      expect(p.questions, gl.puzzle.d >= 4 ? 2 : 1);
     }
   });
 
@@ -79,7 +79,7 @@ void main() {
       addTearDown(tester.view.reset);
       final rules = egiticiRulesFor('oyun-masal-yapici', 'masal-yapici');
       final gl = rules.build(LevelPlanner(gameId: rules.gameId, optionalMechanics: const []).spec(level));
-      final p = (gl.puzzle as ELevel).puzzle as TaleMakerPuzzle;
+      final p = gl.puzzle.puzzle as TaleMakerPuzzle;
       final results = <RoundResult>[];
       await tester.pumpWidget(MaterialApp(
         home: Directionality(
