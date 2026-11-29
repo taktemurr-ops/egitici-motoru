@@ -500,10 +500,11 @@ class _TaleMakerViewState extends State<TaleMakerView> with Clock<TaleMakerView>
       );
 
   Widget _grid(List<Widget> cards) => LayoutBuilder(builder: (context, box) {
-        final cols = box.maxWidth > 700 ? cards.length.clamp(1, 5) : (cards.length > 4 ? 3 : 2);
+        // Telefonda iki sütun büyük kart; geniş ekranda hepsi tek sırada.
+        final cols = box.maxWidth > 700 ? cards.length.clamp(1, 5) : 2;
         final rows = (cards.length / cols).ceil();
         final w = (box.maxWidth - 24 - (cols - 1) * 12) / cols;
-        final h = math.min(w * 1.15, (box.maxHeight - 24 - (rows - 1) * 12) / rows);
+        final h = math.min(w * 1.25, (box.maxHeight - 24 - (rows - 1) * 12) / rows);
         return GridView.count(
           crossAxisCount: cols,
           padding: const EdgeInsets.all(12),
