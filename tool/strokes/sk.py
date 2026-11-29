@@ -18,19 +18,34 @@ SIDE = 200
 _fonts = {}
 
 
+import os
+
+NOTO = os.environ.get('NOTO') == '1'
+_N = '/usr/share/fonts/truetype/noto/'
+LOMA = '/usr/share/fonts/opentype/tlwg/Loma-Bold.otf'
+
+
 def font_for(g):
     cp = ord(g[0])
     if 0x0600 <= cp <= 0x06FF:
-        key = DEJAVU
+        key = _N + 'NotoSansArabic-Bold.ttf' if NOTO else DEJAVU
     elif 0x0900 <= cp <= 0x097F:
-        key = FREE
-    elif 0x3130 <= cp <= 0x318F or 0xAC00 <= cp <= 0xD7AF:
+        key = _N + 'NotoSansDevanagari-Bold.ttf' if NOTO else FREE
+    elif 0x0980 <= cp <= 0x09FF:
+        key = _N + 'NotoSansBengali-Bold.ttf' if NOTO else '/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf'
+    elif 0x0590 <= cp <= 0x05FF:
+        key = _N + 'NotoSansHebrew-Bold.ttf' if NOTO else DEJAVU
+    elif 0x0E00 <= cp <= 0x0E7F:
+        key = _N + 'NotoSansThai-Bold.ttf' if NOTO else LOMA
+    elif 0x3040 <= cp <= 0x30FF or 0x3130 <= cp <= 0x318F or 0xAC00 <= cp <= 0xD7AF:
         key = CJK
     else:
         key = ROBOTO
-    if key not in _fonts:
+    idx = (1 if 0x3130 <= cp <= 0xD7AF else 0) if key == CJK else 0
+    ck = (key, idx)
+    if ck not in _fonts:
         if key == CJK:
-            f = ImageFont.truetype(key, 150, index=1)  # KR
+            f = ImageFont.truetype(key, 150, index=idx)
         else:
             f = ImageFont.truetype(key, 150)
             if key == ROBOTO:
@@ -38,8 +53,8 @@ def font_for(g):
                     f.set_variation_by_axes([800, 100])
                 except Exception:
                     pass
-        _fonts[key] = f
-    return _fonts[key]
+        _fonts[ck] = f
+    return _fonts[ck]
 
 
 def mask(g):
