@@ -20,14 +20,15 @@ void main() {
       }
     }
     expect(missing, isEmpty);
-    // Urdu: ہ ve ے dışında hepsi.
-    for (final g in kAlphaUpper['ur']!) {
-      if (g == 'ہ' || g == 'ے') continue;
-      expect(kStrokeSpec.containsKey(g), isTrue, reason: g);
+    // Urdu, İbranice, Tay, Japonca (Hiragana) alfabeleri de tam.
+    for (final l in ['ur', 'he', 'th', 'ja']) {
+      for (final g in kAlphaUpper[l]!) {
+        expect(kStrokeSpec.containsKey(g), isTrue, reason: '$l $g');
+      }
     }
     // Dünya Alfabeleri: Arap, Devanagari, Hangul, Kiril, Yunan yazıları.
     for (final (name, letters) in kScripts) {
-      if (!['daArabic', 'daDevanagari', 'daHangul', 'daCyrillic', 'daGreek'].contains(name)) continue;
+      if (!['daArabic', 'daDevanagari', 'daHangul', 'daCyrillic', 'daGreek', 'daHebrew', 'daKana'].contains(name)) continue;
       for (final (g, _) in letters) {
         expect(kStrokeSpec.containsKey(g), isTrue, reason: '$name $g');
       }
@@ -89,5 +90,13 @@ void main() {
       expect(dots.every((i) => i > 0), isTrue, reason: g);
     }
     expect(right / total, greaterThan(0.7));
+  });
+
+  test('Hiragana: standart çizgi sayıları (Japon okul yazımı)', () {
+    const counts = 'あ3い2う2え2お3か3き4く1け3こ2さ3し1す2せ3そ1た4ち2つ1て1と2な4に3ぬ2ね2の1は3ひ1ふ4へ1ほ4ま3み2む3め2も3や3ゆ2よ2ら2り2る1れ2ろ1わ2を3ん1';
+    for (var i = 0; i < counts.length; i += 2) {
+      final g = counts[i], n = int.parse(counts[i + 1]);
+      expect(strokesFor(g)!.length, n, reason: g);
+    }
   });
 }
